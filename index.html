@@ -336,7 +336,7 @@
         <h1>${copy ? copy.title : 'Welcome back to Marvis'}</h1>
         ${copy ? `<p>${esc(copy.description)}</p>` : ''}
       </header>
-      ${!step ? `<button type="button" class="btn btn-outline btn-block" style="gap:12px" disabled aria-describedby="auth-preview-note">${GOOGLE}Continue with Google</button>
+      ${!step ? `<button type="button" class="btn btn-outline btn-block" style="gap:12px"  aria-describedby="auth-preview-note">${GOOGLE}Continue with Google</button>
         <div class="auth-divider"><div class="separator"></div><span>or</span><div class="separator"></div></div>` : ''}
       <form class="auth-form" id="auth-form" novalidate aria-busy="${S.pending}">
         <div class="field-group">${fields}</div>
