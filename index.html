@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Marvis · Your next marketing insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --background: #f7f8fa;
+    --foreground: #25252c;
+    --card: #ffffff;
+    --primary: #202020;
+    --primary-foreground: #ffffff;
+    --muted: #f3f3f6;
+    --muted-foreground: #6c6c78;
+    --border: #e7e7ed;
+    --input: #d5d5dc;
+    --ring: #70707b;
+    --destructive: oklch(0.577 0.245 27.325);
+    --success: #28764d;
+    --radius: 0.625rem;
+    --ring-50: color-mix(in oklab, var(--ring) 50%, transparent);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Reset (Tailwind preflight essentials) */
+  *, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid var(--border); }
+  html { line-height: 1.5; -webkit-text-size-adjust: 100%; font-family: 'Geist', sans-serif; }
+  body { margin: 0; min-width: 320px; -webkit-font-smoothing: antialiased; background: var(--background); color: var(--foreground); }
+  img, svg, canvas { display: block; vertical-align: middle; }
+  img { max-width: 100%; height: auto; }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit; background: transparent; border-radius: 0; }
+  a { color: inherit; text-decoration: inherit; }
+  h1, p { font-size: inherit; font-weight: inherit; }
+  ul { list-style: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 1em; }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), a { cursor: pointer; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+
+  /* Components (shadcn/ui equivalents) */
+  .btn {
+    display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 10px; border-radius: var(--radius); border: 1px solid transparent; background-clip: padding-box;
+    font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; user-select: none;
+    transition: all 150ms var(--ease);
+  }
+  .btn:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-50); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { pointer-events: none; opacity: 0.5; }
+  .btn svg { pointer-events: none; flex-shrink: 0; width: 16px; height: 16px; }
+  .btn:has(> [data-icon='inline-start']) { padding-left: 8px; }
+  .btn-default { background-color: var(--primary); color: var(--primary-foreground); }
+  .btn-default:hover { background-color: color-mix(in oklab, var(--primary) 80%, transparent); }
+  .btn-outline { border-color: var(--border); background-color: var(--background); }
+  .btn-outline:hover { background-color: var(--muted); color: var(--foreground); }
+  .btn-link { color: var(--primary); text-underline-offset: 4px; }
+  .btn-link:hover { text-decoration: underline; }
+  .btn-sm { height: 28px; gap: 4px; padding: 0 10px; border-radius: min(calc(var(--radius) * 0.8), 12px); font-size: 0.8rem; line-height: inherit; }
+  .btn-sm svg { width: 14px; height: 14px; }
+  .btn-sm:has(> [data-icon='inline-start']) { padding-left: 6px; }
+  .btn-block { height: 48px; width: 100%; }
+
+  .input {
+    height: 48px; width: 100%; min-width: 0; padding: 4px 14px; border-radius: var(--radius);
+    border: 1px solid var(--input); background: transparent; font-size: 16px; line-height: 24px;
+    transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+  }
+  @media (min-width: 768px) { .input { font-size: 14px; line-height: 20px; } }
+  .input::placeholder { color: var(--muted-foreground); }
+  .input:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-50); }
+  .input[aria-invalid='true'] { border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent); }
+
+  .field-group { display: flex; width: 100%; flex-direction: column; gap: 20px; }
+  .field { display: flex; width: 100%; flex-direction: column; gap: 8px; }
+  .field > * { width: 100%; }
+  .field > .label { width: fit-content; }
+  .field[data-invalid='true'] { color: var(--destructive); }
+  .field-h { flex-direction: row; align-items: center; width: auto; gap: 10px; }
+  .field-h > * { width: auto; }
+  .label { display: flex; align-items: center; gap: 8px; width: fit-content; font-size: 14px; line-height: 1.375; font-weight: 500; user-select: none; }
+  .field-error { font-size: 14px; line-height: 20px; color: var(--destructive); }
+
+  .checkbox {
+    position: relative; display: flex; width: 16px; height: 16px; flex-shrink: 0; align-items: center; justify-content: center;
+    border-radius: 4px; border: 1px solid var(--input); transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease);
+  }
+  .checkbox::after { content: ''; position: absolute; inset: -8px -12px; }
+  .checkbox:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring-50); }
+  .checkbox[data-state='checked'] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+  .checkbox svg { width: 14px; height: 14px; }
+
+  .separator { flex-shrink: 0; height: 1px; width: 100%; background: var(--border); }
+
+  .alert {
+    position: relative; display: grid; width: 100%; gap: 2px; grid-template-columns: auto 1fr; column-gap: 8px;
+    border-radius: var(--radius); border: 1px solid var(--border); padding: 8px 10px; text-align: left;
+    font-size: 14px; line-height: 20px; background: var(--card);
+  }
+  .alert > svg { grid-row: span 2; transform: translateY(2px); width: 16px; height: 16px; color: currentColor; }
+  .alert-description { font-size: 14px; line-height: 20px; color: var(--muted-foreground); text-wrap: balance; }
+  @media (min-width: 768px) { .alert-description { text-wrap: pretty; } }
+  .alert-destructive { color: var(--destructive); }
+  .alert-destructive .alert-description { color: color-mix(in oklab, var(--destructive) 90%, transparent); }
+
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .card {
+    --card-spacing: 16px;
+    display: flex; flex-direction: column; gap: var(--card-spacing); overflow: hidden;
+    border-radius: calc(var(--radius) * 1.4); background: var(--card); padding: var(--card-spacing) 0 0;
+    font-size: 14px; line-height: 20px; color: var(--foreground);
+  }
+  .card-header { display: grid; grid-auto-rows: min-content; align-items: start; gap: 4px; padding: 0 var(--card-spacing); }
+  .card-title { font-size: 16px; line-height: 1.375; font-weight: 500; }
+  .card-description { font-size: 14px; color: var(--muted-foreground); }
+  .card-content { padding: 0 var(--card-spacing); }
+  .card-footer { display: flex; align-items: center; padding: var(--card-spacing); }
+
+  .checklist { container-type: inline-size; border-radius: var(--radius); border: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 40%, transparent); padding: 16px; }
+  .checklist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .checklist-title { font-size: 13px; font-weight: 600; color: var(--foreground); }
+  .checklist-count { font-size: 12px; line-height: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted-foreground); transition: color 150ms var(--ease); }
+  .checklist-count.done { color: var(--success); }
+  .checklist-bars { margin-top: 10px; display: flex; gap: 4px; }
+  .checklist-bars span { height: 4px; flex: 1; border-radius: 9999px; background: var(--border); transition: background-color 300ms var(--ease); }
+  .checklist-bars span.met { background: var(--success); }
+  .checklist ul { margin-top: 14px; display: grid; column-gap: 16px; row-gap: 10px; }
+  @container (min-width: 20rem) { .checklist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); transition: color 150ms var(--ease); }
+  .checklist li.met { color: var(--foreground); }
+  .rule-dot { margin-top: 2px; display: grid; width: 16px; height: 16px; flex-shrink: 0; place-items: center; border-radius: 9999px; border: 1px solid color-mix(in oklab, var(--muted-foreground) 35%, transparent); background: var(--background); transition: all 200ms var(--ease); }
+  .met .rule-dot { border-color: var(--success); background: var(--success); color: #fff; }
+  .rule-dot svg { width: 10px; height: 10px; stroke-width: 3.5; opacity: 0; transition: opacity 150ms var(--ease); }
+  .met .rule-dot svg { opacity: 1; }
+
+  /* Brand */
+  .brand-link { margin: 24px; align-self: flex-start; }
+  @media (min-width: 1024px) { .brand-link { margin: 13px 0 0 22px; } }
+  .brand { position: relative; display: block; height: 34px; width: 106px; overflow: hidden; }
+  .brand img { position: absolute; top: -42px; left: -7px; width: 115px; height: 115px; max-width: none; }
+
+  /* Auth layout (verbatim from index.css) */
+  .auth-layout { color-scheme: light; display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; padding: 12px; background: var(--card); }
+  .auth-pane { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .auth-form-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 64px 28px 60px; }
+  .auth-form-content { width: 100%; max-width: 350px; }
+  .auth-heading { margin-bottom: 34px; }
+  .auth-heading h1 { font-size: 27px; font-weight: 550; line-height: 1.25; letter-spacing: -1.15px; text-align: center; }
+  .auth-heading p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--muted-foreground); text-align: center; }
+  .auth-divider { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 22px; margin: 28px 0; color: var(--muted-foreground); font-size: 12px; }
+  .auth-form { display: flex; flex-direction: column; gap: 24px; }
+  .auth-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .auth-demo-card { --card-spacing: 12px; margin-top: 22px; background: var(--muted); box-shadow: none; }
+  .auth-demo-card .card-title { font-size: 13px; }
+  .auth-demo-card .card-description { font-size: 11px; }
+  .auth-demo-card .card-footer { border-top: 0; background: transparent; padding-top: 0; }
+  .auth-demo-credentials { display: grid; gap: 7px; font-size: 11px; }
+  .auth-demo-credentials > div { display: flex; justify-content: space-between; gap: 12px; }
+  .auth-demo-credentials dt { color: var(--muted-foreground); }
+  .auth-demo-credentials dd { overflow-wrap: anywhere; text-align: right; }
+  .auth-preview-note { margin: 24px auto 0; max-width: 310px; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; text-align: center; }
+  .auth-art { position: sticky; top: 12px; overflow: hidden; height: calc(100svh - 24px); min-height: 580px; border-radius: 17px; isolation: isolate; background: #221529; color: #ffffff; }
+  .auth-art-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; z-index: -3; }
+  .auth-art-shade { position: absolute; inset: 0; z-index: -2; background: rgb(0 0 0 / 10%); pointer-events: none; }
+  .auth-art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 20%, #130e2066 53%, #130e20f5 100%); }
+  .tech-text { position: relative; width: 100%; height: 100%; touch-action: pan-y; user-select: none; }
+  .tech-text canvas { display: block; width: 100%; height: 100%; }
+  .auth-art .auth-art-tech-text { position: absolute; inset: 9% 3% auto; width: 94%; height: 40%; filter: drop-shadow(0 6px 18px #160b25a8); }
+  .auth-art-copy { position: absolute; inset: auto 36px 32px; }
+  .auth-art-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 1.8px; margin-bottom: 18px; color: #F5D8C6; }
+  .auth-art-headline { max-width: 600px; font-size: clamp(30px, 3.15vw, 40px); font-weight: 400; line-height: 1.23; letter-spacing: -1.6px; white-space: nowrap; }
+  .auth-art-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 37px; font-size: 13px; line-height: 1.75; }
+  .auth-art-footer span { color: #F16A1A; font-size: 12px; }
+  @media (max-width: 1279px) { .auth-art-copy { inset-inline: 28px; } }
+  @media (max-height: 700px) and (min-width: 1024px) { .auth-art .auth-art-tech-text { top: 5%; height: 34%; } }
+  @media (max-width: 1023px) {
+    .auth-layout { display: flex; padding: 0; }
+    .auth-pane { width: 100%; }
+    .auth-form-container { padding-top: 30px; }
+    .auth-art { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  }
+
+  /* Global focus ring, unlayered in the app so it applies on top of component rings */
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  h1:focus { outline: none; }
+</style>
+</head>
+<body>
+<main class="auth-layout">
+  <section class="auth-pane">
+    <a href="#" class="brand-link" aria-label="Marvis sign in">
+      <span class="brand"><img src="img/marvis-logo.png" alt="Marvis" width="500" height="500" /></span>
+    </a>
+    <div class="auth-form-container"><div class="auth-form-content" id="auth"></div></div>
+  </section>
+  <aside class="auth-art" aria-label="Marvis: clarity for your next move">
+    <img src="img/login2.jpg" alt="" class="auth-art-image" />
+    <div class="auth-art-shade" aria-hidden="true"></div>
+    <div class="tech-text auth-art-tech-text" id="tech-text" role="img" aria-label="MARVIS AI"><canvas></canvas></div>
+    <div class="auth-art-copy">
+      <p class="auth-art-eyebrow">TURN MARKET DATA INTO PERSPECTIVE</p>
+      <p class="auth-art-headline">Less noise<br />More clarity<br />Make every decision with confidence</p>
+      <div class="auth-art-footer">
+        <p>Turn market signals into clear insights<br /><span>Uncover the opportunities that matter with Marvis</span></p>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ---------- Sign-in form (port of AuthForm.tsx, mock auth) ---------- */
+(() => {
+  const icon = (body, cls = '', extra = '') =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${cls}" ${extra}>${body}</svg>`
+  const ICON = {
+    check: (cls) => icon('<path d="M20 6 9 17l-5-5"/>', cls),
+    circleCheck: () => icon('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+    circleAlert: () => icon('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'),
+    spinner: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin" data-icon="inline-start" role="status" aria-label="Loading"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+  }
+  const GOOGLE = `<svg viewBox="0 0 24 24" aria-hidden="true" data-icon="inline-start"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.9-1.75 2.98-4.33 2.98-7.36Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.92a6 6 0 0 1 0-3.84V7.49H3.07a10 10 0 0 0 0 9.02l3.34-2.59Z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.49l3.34 2.59C7.2 7.72 9.4 5.96 12 5.96Z"/></svg>`
+
+  const FIELDS = [
+    { key: 'email', label: 'Email', type: 'email', placeholder: 'example@example.com', autocomplete: 'email' },
+    { key: 'password', label: 'Password', type: 'password', placeholder: 'Enter password', autocomplete: 'new-password' },
+    { key: 'confirmPassword', label: 'Confirm password', type: 'password', placeholder: 'Confirm your password', autocomplete: 'new-password' },
+    { key: 'code', label: 'Verification code', type: 'text', placeholder: 'Enter code', autocomplete: 'one-time-code' },
+  ]
+  const RULES = [
+    { label: 'At least 6 characters', test: (v) => v.length >= 6 },
+    { label: 'A lowercase letter', test: (v) => /[a-z]/.test(v) },
+    { label: 'An uppercase letter', test: (v) => /[A-Z]/.test(v) },
+    { label: 'A symbol (e.g. !@#$&)', test: (v) => /[^A-Za-z0-9]/.test(v) },
+    { label: 'A number (0–9)', test: (v) => /\d/.test(v) },
+  ]
+  const MSG = {
+    email: 'Enter a valid email address.',
+    passwordMin: 'Password must be at least 6 characters.',
+    newPassword: 'Password doesn’t meet all the requirements below.',
+    match: 'Passwords must match.',
+    code: 'Enter the code you received, using digits only.',
+    invalidCredentials: 'Incorrect email or password.',
+    codeMismatch: 'That code is incorrect. Check it and try again.',
+  }
+  // Same pattern Zod's z.email() uses.
+  const EMAIL = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/
+  const DEMO = { email: 'demo@example.com', password: 'Password123!' }
+  // Mock accounts by email, so a password reset lasts for the page session.
+  const accounts = new Map([[DEMO.email, DEMO.password]])
+  const delay = () => new Promise((r) => setTimeout(r, 300))
+
+  const COPY = {
+    resetRequest: () => ({ title: 'Reset your password', description: 'Enter your email and we’ll send you a code to reset your password.', submit: 'Send code', pending: 'Sending…' }),
+    resetConfirm: (step) => ({ title: 'Check your email', description: `Enter the code we sent to ${step.destination ?? 'your email'} and choose a new password.`, submit: 'Reset password', pending: 'Resetting…' }),
+  }
+
+  const S = {
+    values: { email: '', password: '', confirmPassword: '', code: '' },
+    errors: {}, serviceError: null, notice: null, remember: true, step: null, pending: false,
+  }
+  let focusAfter = null // 'first' | 'invalid' | 'submit'
+
+  const root = document.getElementById('auth')
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+  const visibleFields = () =>
+    !S.step ? ['email', 'password'] : S.step.type === 'resetRequest' ? ['email'] : ['password', 'confirmPassword', 'code']
+  const incomplete = () => visibleFields().some((k) => !S.values[k].trim())
+  const choosesNewPassword = () => S.step?.type === 'resetConfirm'
+
+  function validate() {
+    const v = S.values, e = {}
+    const step = S.step?.type
+    if (!step || step === 'resetRequest') if (!EMAIL.test(v.email)) e.email = MSG.email
+    if (!step && v.password.length < 6) e.password = MSG.passwordMin
+    if (step === 'resetConfirm') {
+      if (!/^\d{6,8}$/.test(v.code.trim())) e.code = MSG.code
+      if (!RULES.every((r) => r.test(v.password))) e.password = MSG.newPassword
+      if (!Object.keys(e).length && v.password !== v.confirmPassword) e.confirmPassword = MSG.match
+    }
+    return e
+  }
+
+  function showStep(next) {
+    S.step = next
+    // Never carry the sign-in password into the new-password field.
+    Object.assign(S.values, { password: '', confirmPassword: '', code: '' })
+    S.errors = {}
+    S.notice = null
+    focusAfter = 'first'
+  }
+
+  function checklistHtml() {
+    const rules = RULES.map((r) => ({ label: r.label, met: r.test(S.values.password) }))
+    const met = rules.filter((r) => r.met).length
+    return `<div class="checklist-head"><p class="checklist-title">Your new password needs</p>
+      <p class="checklist-count${met === rules.length ? ' done' : ''}">${met} of ${rules.length}</p></div>
+      <div class="checklist-bars" aria-hidden="true">${rules.map((_, i) => `<span class="${i < met ? 'met' : ''}"></span>`).join('')}</div>
+      <ul>${rules.map((r) => `<li class="${r.met ? 'met' : ''}"><span class="rule-dot" aria-hidden="true">${ICON.check()}</span>${esc(r.label)}<span class="sr-only">${r.met ? ' (met)' : ' (not met yet)'}</span></li>`).join('')}</ul>`
+  }
+
+  function submitLabel() {
+    const copy = S.step && COPY[S.step.type](S.step)
+    return (S.pending ? ICON.spinner() : '') + (copy ? (S.pending ? copy.pending : copy.submit) : S.pending ? 'Logging in…' : 'Log in')
+  }
+
+  function render() {
+    const activeId = document.activeElement?.id
+    const step = S.step
+    const copy = step && COPY[step.type](step)
+    const chooses = choosesNewPassword()
+    const fields = FIELDS.filter((f) => visibleFields().includes(f.key)).map((f) => {
+      const id = 'signin-' + f.key
+      const err = S.errors[f.key]
+      const label = chooses && f.key === 'password' ? 'New password' : chooses && f.key === 'confirmPassword' ? 'Confirm new password' : f.label
+      const auto = !step && f.key === 'password' ? 'current-password' : f.autocomplete
+      const described = [err && id + '-error', chooses && f.key === 'password' && 'auth-password-rules'].filter(Boolean).join(' ')
+      return `<div role="group" class="field" data-invalid="${Boolean(err)}">
+        <label class="label" for="${id}">${label}</label>
+        <input class="input" id="${id}" name="${f.key}" type="${f.type}" ${f.key === 'code' ? 'inputmode="numeric"' : ''}
+          autocomplete="${auto}" placeholder="${f.placeholder}" value="${esc(S.values[f.key])}" aria-invalid="${Boolean(err)}"
+          ${described ? `aria-describedby="${described}"` : ''} />
+        ${err ? `<div role="alert" class="field-error" id="${id}-error">${esc(err)}</div>` : ''}
+      </div>`
+    }).join('')
+
+    root.innerHTML = `
+      <header class="auth-heading">
+        <h1>${copy ? copy.title : 'Welcome back to Marvis'}</h1>
+        ${copy ? `<p>${esc(copy.description)}</p>` : ''}
+      </header>
+      ${!step ? `<button type="button" class="btn btn-outline btn-block" style="gap:12px" disabled aria-describedby="auth-preview-note">${GOOGLE}Continue with Google</button>
+        <div class="auth-divider"><div class="separator"></div><span>or</span><div class="separator"></div></div>` : ''}
+      <form class="auth-form" id="auth-form" novalidate aria-busy="${S.pending}">
+        <div class="field-group">${fields}</div>
+        ${chooses ? `<div class="checklist" id="auth-password-rules">${checklistHtml()}</div>` : ''}
+        ${!step ? `<div class="auth-row">
+          <div role="group" class="field field-h">
+            <button type="button" role="checkbox" id="remember-me" class="checkbox" aria-checked="${S.remember}" data-state="${S.remember ? 'checked' : 'unchecked'}" value="on">${S.remember ? ICON.check() : ''}</button>
+            <label class="label" for="remember-me">Remember me</label>
+          </div>
+          <button type="button" class="btn btn-link btn-sm" id="forgot">Forgot password</button>
+        </div>` : ''}
+        ${S.notice ? `<div role="status" class="alert">${ICON.circleCheck()}<div class="alert-description">${esc(S.notice)}</div></div>` : ''}
+        ${S.serviceError ? `<div role="alert" class="alert alert-destructive">${ICON.circleAlert()}<div class="alert-description">${esc(S.serviceError)}</div></div>` : ''}
+        <button type="submit" id="auth-submit" class="btn btn-default btn-block" ${S.pending || incomplete() ? 'disabled' : ''}>${submitLabel()}</button>
+        ${step ? `<button type="button" class="btn btn-link btn-sm" id="back" ${S.pending ? 'disabled' : ''}>Back to sign in</button>` : ''}
+      </form>
+      ${!step ? `<div class="card auth-demo-card">
+        <div class="card-header"><div class="card-title">Demo account</div><div class="card-description">Use these details to explore Marvis.</div></div>
+        <div class="card-content"><dl class="auth-demo-credentials">
+          <div><dt>Email</dt><dd><code>${DEMO.email}</code></dd></div>
+          <div><dt>Password</dt><dd><code>${DEMO.password}</code></dd></div>
+        </dl></div>
+        <div class="card-footer"><button type="button" class="btn btn-outline btn-sm" id="fill-demo">Fill demo credentials</button></div>
+      </div>` : ''}
+      <p id="auth-preview-note" class="auth-preview-note">Preview: Google sign-in is not available yet.</p>`
+
+    const form = root.querySelector('#auth-form')
+    form.addEventListener('submit', submit)
+    form.querySelectorAll('input').forEach((input) =>
+      input.addEventListener('input', () => {
+        S.values[input.name] = input.value
+        // Submit stays disabled until every visible field has a value.
+        form.querySelector('#auth-submit').disabled = S.pending || incomplete()
+        const list = form.querySelector('#auth-password-rules')
+        if (list && input.name === 'password') list.innerHTML = checklistHtml()
+      }),
+    )
+    root.querySelector('#remember-me')?.addEventListener('click', () => { S.remember = !S.remember; render() })
+    // Radix checkboxes don't toggle on Enter.
+    root.querySelector('#remember-me')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault() })
+    root.querySelector('#forgot')?.addEventListener('click', () => { S.serviceError = null; showStep({ type: 'resetRequest' }); render() })
+    root.querySelector('#back')?.addEventListener('click', () => { S.serviceError = null; showStep(null); render() })
+    root.querySelector('#fill-demo')?.addEventListener('click', () => {
+      Object.assign(S.values, DEMO); S.errors = {}; S.serviceError = null; focusAfter = 'submit'; render()
+    })
+
+    const target =
+      focusAfter === 'first' ? form.querySelector('input')
+      : focusAfter === 'invalid' ? form.querySelector('[aria-invalid="true"]')
+      : focusAfter === 'submit' ? form.querySelector('#auth-submit')
+      : activeId && document.getElementById(activeId)
+    focusAfter = null
+    if (target) requestAnimationFrame(() => target.focus())
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (S.pending || incomplete()) return
+    S.serviceError = null
+    S.notice = null
+    const errors = validate()
+    if (Object.keys(errors).length) { S.errors = errors; focusAfter = 'invalid'; render(); return }
+    S.errors = {}
+    S.pending = true
+    render()
+    try {
+      await delay()
+      const v = S.values
+      if (S.step?.type === 'resetRequest') {
+        showStep({ type: 'resetConfirm', email: v.email.trim() })
+      } else if (S.step?.type === 'resetConfirm') {
+        // Mock: any well-formed code works, but only for an existing account.
+        if (!accounts.has(S.step.email)) throw new Error(MSG.codeMismatch)
+        accounts.set(S.step.email, v.password)
+        showStep(null)
+        S.notice = 'Your password has been reset. Sign in with your new password.'
+      } else {
+        if (accounts.get(v.email) !== v.password) throw new Error(MSG.invalidCredentials)
+        // The app redirects to the dashboard here; this standalone copy has none.
+        S.notice = 'You’re signed in.'
+      }
+    } catch (error) {
+      S.serviceError = error.message
+    } finally {
+      S.pending = false
+      render()
+    }
+  }
+
+  render()
+})()
+
+/* ---------- TechText canvas animation (vanilla port of TechText.jsx) ---------- */
+;(() => {
+  const s = {
+    text: 'MARVIS AI', fontFamily: '', fontWeight: 700, fontSize: 154, letterSpacing: -0.055,
+    color: '#ffffff', accentColor: '#f2d7ff', reach: 200, softness: 0.7, dashLength: 4, dashGap: 2,
+    strokeWidth: 1.5, lineStyle: 'dashed', reveal: 'letter', specks: 12, selection: true,
+    labels: false, draggable: false, sweep: true, speed: 1,
+  }
+  const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  const FALLOFF_STEPS = 8
+  const SPRING = 320
+  const DAMPING = 22
+
+  const approach = (current, target, dt, seconds) => current + (target - current) * (1 - Math.exp(-dt / seconds))
+  const hexToRgb = (hex) => {
+    let h = String(hex || '').replace('#', '')
+    if (h.length === 3) h = h.replace(/./g, (c) => c + c)
+    const n = parseInt(h.slice(0, 6), 16)
+    return Number.isNaN(n) ? [255, 255, 255] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  }
+  const rgba = (hex, alpha) => { const [r, g, b] = hexToRgb(hex); return `rgba(${r}, ${g}, ${b}, ${alpha})` }
+  const noise = (...values) => {
+    let h = 2166136261
+    for (const value of values) {
+      h = Math.imul(h ^ (value | 0), 16777619)
+      h ^= h >>> 13
+      h = Math.imul(h, 0x5bd1e995)
+      h ^= h >>> 15
+    }
+    return (h >>> 0) / 4294967296
+  }
+  const signed = (value) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0')
+
+  const container = document.getElementById('tech-text')
+  const canvas = container.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
+  const scratch = document.createElement('canvas')
+  const scratchCtx = scratch.getContext('2d')
+  if (!ctx || !scratchCtx) return
+
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  let width = 1, height = 1, dpr = 1, raf = 0, last = performance.now()
+  let visible = true, alive = true, layoutKey = '', requestedFont = '', word = null, glyphs = []
+  let presence = 0, clock = 0, pulse = 0, placed = false, dragging = -1
+  const pointer = { x: 0, y: 0, inside: false }
+  const grab = { x: 0, y: 0 }
+  const lens = { x: 0, y: 0 }
+  const frame = { x1: 0, y1: 0, x2: 0, y2: 0, alpha: 0, index: -1 }
+  let wake = () => {}
+
+  const refreshFonts = () => { layoutKey = ''; wake() }
+  const family = (s) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif'
+  const fontFor = (s, size) => `${s.fontWeight} ${size}px ${family(s)}`
+  const setFont = (target, s, size) => {
+    target.font = fontFor(s, size)
+    if ('letterSpacing' in target) target.letterSpacing = `${s.letterSpacing * size}px`
+    target.textAlign = 'left'
+    target.textBaseline = 'alphabetic'
+  }
+
+  const sprite = (s, view, glyph, stroke) => {
+    const pad = Math.ceil(s.strokeWidth * 2 + 4)
+    const left = glyph.box.x1 - pad
+    const top = glyph.box.y1 - pad
+    const w = glyph.box.x2 - glyph.box.x1 + pad * 2
+    const h = glyph.box.y2 - glyph.box.y1 + pad * 2
+    const image = document.createElement('canvas')
+    image.width = Math.max(1, Math.ceil(w * dpr))
+    image.height = Math.max(1, Math.ceil(h * dpr))
+    const c = image.getContext('2d')
+    if (!c) return { image, left, top }
+    c.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr)
+    setFont(c, s, view.size)
+    if (stroke) {
+      c.lineJoin = 'round'
+      c.lineWidth = s.strokeWidth * 2
+      c.lineCap = 'butt'
+      c.strokeStyle = s.color
+      if (s.lineStyle !== 'solid') c.setLineDash([Math.max(1, s.dashLength), Math.max(1, s.dashGap)])
+      c.strokeText(glyph.char, glyph.x, view.baseline)
+      c.setLineDash([])
+      c.globalCompositeOperation = 'destination-out'
+      c.fillStyle = '#000000'
+      c.fillText(glyph.char, glyph.x, view.baseline)
+      c.globalCompositeOperation = 'source-over'
+    } else {
+      c.fillStyle = s.color
+      c.fillText(glyph.char, glyph.x, view.baseline)
+    }
+    return { image, left, top }
+  }
+
+  const ensureLayout = (s) => {
+    const key = [s.text, family(s), s.fontWeight, s.fontSize, s.letterSpacing, s.color, s.dashLength, s.dashGap, s.strokeWidth, s.lineStyle, width, height, dpr].join('|')
+    if (key === layoutKey && word) return word
+    layoutKey = key
+    const wanted = fontFor(s, 64)
+    if (document.fonts && wanted !== requestedFont) {
+      requestedFont = wanted
+      document.fonts.load(wanted, s.text).then(refreshFonts, refreshFonts)
+    }
+    const probe = scratchCtx
+    setFont(probe, s, s.fontSize)
+    let m = probe.measureText(s.text)
+    const fit = Math.min(
+      1,
+      (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
+      (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1),
+    )
+    const size = s.fontSize * fit
+    setFont(probe, s, size)
+    m = probe.measureText(s.text)
+    const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
+    const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+    const x = (width - inkWidth) / 2 + m.actualBoundingBoxLeft
+    const baseline = (height - inkHeight) / 2 + m.actualBoundingBoxAscent
+    const next = {
+      size, baseline,
+      left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight,
+      top: baseline - m.actualBoundingBoxAscent, bottom: baseline + m.actualBoundingBoxDescent,
+    }
+    word = next
+
+    const chars = Array.from(s.text)
+    const previous = glyphs
+    glyphs = []
+    let prefix = ''
+    chars.forEach((char, i) => {
+      prefix += char
+      const own = probe.measureText(char)
+      const gx = x + probe.measureText(prefix).width - own.width
+      if (!char.trim()) return
+      const base = {
+        char, x: gx,
+        box: { x1: gx - own.actualBoundingBoxLeft, y1: baseline - own.actualBoundingBoxAscent, x2: gx + own.actualBoundingBoxRight, y2: baseline + own.actualBoundingBoxDescent },
+      }
+      const kept = previous[glyphs.length]
+      glyphs.push({
+        ...base,
+        offset: kept?.char === char ? kept.offset : { x: 0, y: 0 },
+        velocity: { x: 0, y: 0 },
+        outline: 0,
+        index: i,
+        fill: sprite(s, next, base, false),
+        dashes: sprite(s, next, base, true),
+      })
+    })
+    dragging = -1
+    frame.index = -1
+    return next
+  }
+
+  const glyphAt = (x, y) => {
+    if (!word || y < word.top - 24 || y > word.bottom + 24) return -1
+    let best = -1, bestDistance = Infinity
+    glyphs.forEach((glyph, i) => {
+      const x1 = glyph.box.x1 + glyph.offset.x
+      const x2 = glyph.box.x2 + glyph.offset.x
+      const d = x < x1 ? x1 - x : x > x2 ? x - x2 : 0
+      if (d < bestDistance) { bestDistance = d; best = i }
+    })
+    return bestDistance < 28 ? best : -1
+  }
+
+  const falloff = (target, cx, cy, radius, strength, softness) => {
+    const inner = Math.min(1, Math.max(0, 1 - softness))
+    const gradient = target.createRadialGradient(cx, cy, 0, cx, cy, radius)
+    gradient.addColorStop(0, `rgba(0, 0, 0, ${strength})`)
+    if (inner > 0.995) {
+      gradient.addColorStop(0.995, `rgba(0, 0, 0, ${strength})`)
+      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
+      return gradient
+    }
+    for (let i = 0; i <= FALLOFF_STEPS; i++) {
+      const t = i / FALLOFF_STEPS
+      const eased = t * t * (3 - 2 * t)
+      gradient.addColorStop(inner + (1 - inner) * t, `rgba(0, 0, 0, ${strength * (1 - eased)})`)
+    }
+    return gradient
+  }
+
+  const blit = (target, art, dx, dy, originX, originY) => {
+    target.drawImage(art.image, Math.round((art.left + dx) * dpr - originX), Math.round((art.top + dy) * dpr - originY))
+  }
+
+  const drawReveal = (s) => {
+    const radius = s.reach * dpr
+    const cx = lens.x * dpr
+    const cy = lens.y * dpr
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.fillStyle = falloff(ctx, cx, cy, radius, presence, s.softness)
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
+    ctx.globalCompositeOperation = 'source-over'
+    const x0 = Math.max(0, Math.floor(cx - radius))
+    const y0 = Math.max(0, Math.floor(cy - radius))
+    const x1 = Math.min(canvas.width, Math.ceil(cx + radius))
+    const y1 = Math.min(canvas.height, Math.ceil(cy + radius))
+    if (x1 <= x0 || y1 <= y0) return
+    const w = x1 - x0
+    const h = y1 - y0
+    if (scratch.width < w || scratch.height < h) {
+      scratch.width = Math.max(scratch.width, w)
+      scratch.height = Math.max(scratch.height, h)
+    }
+    scratchCtx.setTransform(1, 0, 0, 1, 0, 0)
+    scratchCtx.globalCompositeOperation = 'source-over'
+    scratchCtx.clearRect(0, 0, w, h)
+    for (const glyph of glyphs) blit(scratchCtx, glyph.dashes, glyph.offset.x, glyph.offset.y, x0, y0)
+    scratchCtx.globalCompositeOperation = 'destination-in'
+    scratchCtx.fillStyle = falloff(scratchCtx, cx - x0, cy - y0, radius, 1, s.softness)
+    scratchCtx.fillRect(0, 0, w, h)
+    scratchCtx.globalCompositeOperation = 'source-over'
+    ctx.globalAlpha = presence
+    ctx.drawImage(scratch, 0, 0, w, h, x0, y0, w, h)
+    ctx.globalAlpha = 1
+  }
+
+  const crisp = (value) => (Math.round(value * dpr) + 0.5) / dpr
+
+  const perimeterPoint = (distance, w, h) => {
+    let d = ((distance % (2 * (w + h))) + 2 * (w + h)) % (2 * (w + h))
+    if (d < w) return [frame.x1 + d, frame.y1, 0, -1]
+    d -= w
+    if (d < h) return [frame.x2, frame.y1 + d, 1, 0]
+    d -= h
+    if (d < w) return [frame.x2 - d, frame.y2, 0, 1]
+    d -= w
+    return [frame.x1, frame.y2 - d, -1, 0]
+  }
+
+  const drawSpecks = (s, a) => {
+    const w = frame.x2 - frame.x1
+    const h = frame.y2 - frame.y1
+    if (w < 2 || h < 2) return
+    const perimeter = 2 * (w + h)
+    const seed = frame.index + 1
+    const grid = 3
+    for (let k = 0; k < s.specks; k++) {
+      const period = 0.5 + noise(seed, k, 11) * 1.2
+      const t = pulse / period + noise(seed, k, 17)
+      const cycle = Math.floor(t)
+      const life = t - cycle
+      if (life > 0.7) continue
+      const [px, py, nx, ny] = perimeterPoint(noise(seed, k, cycle) * perimeter, w, h)
+      const pick = noise(seed, k, cycle, 2)
+      const size = pick < 0.46 ? 2 : pick < 0.7 ? 3 : pick < 0.84 ? 5 : pick < 0.94 ? 8 : 11
+      const large = size >= 8
+      const out = (large ? 9 : 4) + Math.floor(noise(seed, k, cycle, 1) * 5) * grid
+      const x = frame.x1 + Math.round((px + nx * out - frame.x1) / grid) * grid
+      const y = frame.y1 + Math.round((py + ny * out - frame.y1) / grid) * grid
+      const tone = noise(seed, k, cycle, 3)
+      const blink = life < 0.06 || (life > 0.32 && life < 0.36) ? 0.35 : 1
+      const alpha = a * (large ? 0.3 + 0.4 * tone : 0.3 + 0.6 * tone) * blink
+      const left = Math.round(x - size / 2)
+      const top = Math.round(y - size / 2)
+      if (tone < 0.26 || (large && tone < 0.78)) {
+        ctx.strokeStyle = rgba(s.accentColor, alpha)
+        ctx.strokeRect(left + 0.5, top + 0.5, size, size)
+        if (large && tone > 0.5) {
+          ctx.fillStyle = rgba(s.accentColor, alpha)
+          ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2)
+        }
+      } else {
+        ctx.fillStyle = rgba(s.accentColor, alpha)
+        ctx.fillRect(left, top, size, size)
+      }
+    }
+    for (let j = 0; j < 2; j++) {
+      const head = (pulse * 0.42 * s.speed + j * 0.5) * perimeter
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = perimeterPoint(head - i * 6, w, h)
+        const size = i === 0 ? 3 : 2
+        ctx.fillStyle = rgba(s.accentColor, a * [0.95, 0.55, 0.32, 0.16][i])
+        ctx.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size)
+      }
+    }
+  }
+
+  const drawFrame = (s) => {
+    const glyph = glyphs[frame.index]
+    if (!glyph || frame.alpha < 0.01) return
+    const a = frame.alpha
+    const x1 = crisp(frame.x1), y1 = crisp(frame.y1), x2 = crisp(frame.x2), y2 = crisp(frame.y2)
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const moved = Math.hypot(glyph.offset.x, glyph.offset.y)
+    if (moved > 1) {
+      const hx = (glyph.box.x1 + glyph.box.x2) / 2
+      const hy = (glyph.box.y1 + glyph.box.y2) / 2
+      ctx.beginPath()
+      ctx.moveTo(hx, hy)
+      ctx.lineTo(hx + glyph.offset.x, hy + glyph.offset.y)
+      ctx.setLineDash([3, 4])
+      ctx.lineWidth = 1
+      ctx.strokeStyle = rgba(s.accentColor, 0.45 * a)
+      ctx.stroke()
+      ctx.setLineDash([])
+      ctx.beginPath()
+      ctx.rect(Math.round(hx) - 2, Math.round(hy) - 2, 4, 4)
+      ctx.fillStyle = rgba(s.accentColor, 0.7 * a)
+      ctx.fill()
+    }
+    ctx.beginPath()
+    ctx.rect(x1, y1, x2 - x1, y2 - y1)
+    ctx.lineWidth = 1
+    ctx.strokeStyle = rgba(s.accentColor, 0.5 * a)
+    ctx.stroke()
+    ctx.beginPath()
+    for (const [cx, cy] of [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]) ctx.rect(Math.round(cx) - 2, Math.round(cy) - 2, 5, 5)
+    ctx.fillStyle = rgba(s.accentColor, 0.95 * a)
+    ctx.fill()
+    if (s.specks > 0) { ctx.lineWidth = 1; drawSpecks(s, a) }
+    if (!s.labels) return
+    ctx.font = LABEL_FONT
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'bottom'
+    ctx.fillStyle = rgba(s.accentColor, 0.62 * a)
+    const label = moved > 1
+      ? `${signed(Math.round(glyph.offset.x))}, ${signed(Math.round(-glyph.offset.y))}`
+      : `${glyph.char}  ${Math.round(glyph.box.x2 - glyph.box.x1)} × ${Math.round(glyph.box.y2 - glyph.box.y1)}`
+    ctx.fillText(label, Math.round(frame.x1), Math.round(frame.y1) - 7)
+  }
+
+  const tick = (now) => {
+    raf = 0
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
+    last = now
+    const view = ensureLayout(s)
+    const sweeping = s.sweep && !reducedMotion && !pointer.inside && dragging < 0
+    if (sweeping) clock += dt * s.speed
+    pulse += dt
+    let targetX = pointer.x
+    let targetY = pointer.y
+    if (sweeping) {
+      targetX = view.left + (view.right - view.left) * (0.5 - 0.5 * Math.cos(clock * 0.45))
+      targetY = view.top + (view.bottom - view.top) * (0.45 + 0.1 * Math.sin(clock * 0.8))
+    }
+    const active = pointer.inside || sweeping || dragging >= 0
+    if (active && !placed) { lens.x = targetX; lens.y = targetY }
+    if (active) {
+      const lag = pointer.inside ? 0.05 : 0.22
+      lens.x = approach(lens.x, targetX, dt, lag)
+      lens.y = approach(lens.y, targetY, dt, lag)
+    }
+    placed = active
+    presence = approach(presence, s.reveal === 'area' && active && dragging < 0 ? 1 : 0, dt, 0.16)
+
+    let moving = false
+    glyphs.forEach((glyph, i) => {
+      if (i === dragging) {
+        glyph.offset.x = approach(glyph.offset.x, pointer.x - grab.x, dt, 0.03)
+        glyph.offset.y = approach(glyph.offset.y, pointer.y - grab.y, dt, 0.03)
+        glyph.velocity.x = 0
+        glyph.velocity.y = 0
+        moving = true
+        return
+      }
+      const { offset, velocity } = glyph
+      if (Math.abs(offset.x) < 0.05 && Math.abs(offset.y) < 0.05 && Math.hypot(velocity.x, velocity.y) < 0.5) {
+        offset.x = 0; offset.y = 0; velocity.x = 0; velocity.y = 0
+        return
+      }
+      velocity.x += (-SPRING * offset.x - DAMPING * velocity.x) * dt
+      velocity.y += (-SPRING * offset.y - DAMPING * velocity.y) * dt
+      offset.x += velocity.x * dt
+      offset.y += velocity.y * dt
+      moving = true
+    })
+
+    const focus = dragging >= 0 ? dragging : active ? glyphAt(lens.x, lens.y) : -1
+    if (focus >= 0 && s.selection) {
+      const glyph = glyphs[focus]
+      const bx1 = glyph.box.x1 + glyph.offset.x - 6
+      const by1 = glyph.box.y1 + glyph.offset.y - 6
+      const bx2 = glyph.box.x2 + glyph.offset.x + 6
+      const by2 = glyph.box.y2 + glyph.offset.y + 6
+      if (frame.index < 0 || frame.alpha < 0.02) { frame.x1 = bx1; frame.y1 = by1; frame.x2 = bx2; frame.y2 = by2 }
+      const glide = focus === dragging ? 0.02 : 0.08
+      frame.x1 = approach(frame.x1, bx1, dt, glide)
+      frame.y1 = approach(frame.y1, by1, dt, glide)
+      frame.x2 = approach(frame.x2, bx2, dt, glide)
+      frame.y2 = approach(frame.y2, by2, dt, glide)
+      frame.index = focus
+    }
+    frame.alpha = approach(frame.alpha, focus >= 0 && s.selection ? 1 : 0, dt, 0.1)
+
+    glyphs.forEach((glyph, i) => {
+      const target = s.reveal === 'letter' && i === focus && i !== dragging ? 1 : 0
+      glyph.outline = approach(glyph.outline, target, dt, 0.09)
+      if (Math.abs(glyph.outline - target) > 0.002) moving = true
+      else glyph.outline = target
+    })
+
+    if (s.draggable) container.style.cursor = dragging >= 0 ? 'grabbing' : focus >= 0 && pointer.inside ? 'grab' : ''
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    for (const glyph of glyphs) {
+      const moved = Math.hypot(glyph.offset.x, glyph.offset.y)
+      if (moved > 1) {
+        ctx.globalAlpha = Math.min(1, moved / 24) * 0.55
+        blit(ctx, glyph.dashes, 0, 0, 0, 0)
+        ctx.globalAlpha = 1
+      }
+    }
+    for (const glyph of glyphs) {
+      if (glyph.outline < 0.999) { ctx.globalAlpha = 1 - glyph.outline; blit(ctx, glyph.fill, glyph.offset.x, glyph.offset.y, 0, 0) }
+      if (glyph.outline > 0.001) { ctx.globalAlpha = glyph.outline; blit(ctx, glyph.dashes, glyph.offset.x, glyph.offset.y, 0, 0) }
+      ctx.globalAlpha = 1
+    }
+    if (presence > 0.001) drawReveal(s)
+    drawFrame(s)
+
+    const settling = moving
+      || Math.abs(presence - (s.reveal === 'area' && active && dragging < 0 ? 1 : 0)) > 0.002
+      || (frame.alpha > 0.01 && frame.alpha < 0.99)
+    if ((active || settling) && visible && alive) raf = requestAnimationFrame(tick)
+  }
+
+  wake = () => {
+    if (raf || !visible || !alive) return
+    last = performance.now()
+    raf = requestAnimationFrame(tick)
+  }
+
+  const resize = () => {
+    width = Math.max(1, container.clientWidth)
+    height = Math.max(1, container.clientHeight)
+    dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.round(width * dpr)
+    canvas.height = Math.round(height * dpr)
+    layoutKey = ''
+    wake()
+  }
+
+  const locate = (e) => {
+    const rect = container.getBoundingClientRect()
+    pointer.x = e.clientX - rect.left
+    pointer.y = e.clientY - rect.top
+  }
+  const onMove = (e) => { if (reducedMotion) return; locate(e); pointer.inside = true; wake() }
+  const onLeave = () => { if (dragging >= 0) return; pointer.inside = false; wake() }
+  const onDown = (e) => {
+    if (reducedMotion) return
+    locate(e)
+    pointer.inside = true
+    if (s.draggable && (e.pointerType !== 'mouse' || e.button === 0)) {
+      const index = glyphAt(pointer.x, pointer.y)
+      if (index >= 0) {
+        dragging = index
+        grab.x = pointer.x - glyphs[index].offset.x
+        grab.y = pointer.y - glyphs[index].offset.y
+        container.setPointerCapture?.(e.pointerId)
+      }
+    }
+    wake()
+  }
+  const onUp = (e) => {
+    if (dragging >= 0) {
+      dragging = -1
+      container.releasePointerCapture?.(e.pointerId)
+      const rect = container.getBoundingClientRect()
+      pointer.inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom
+    }
+    wake()
+  }
+
+  container.addEventListener('pointermove', onMove, { passive: true })
+  container.addEventListener('pointerenter', onMove, { passive: true })
+  container.addEventListener('pointerdown', onDown, { passive: true })
+  container.addEventListener('pointerup', onUp, { passive: true })
+  container.addEventListener('pointercancel', onUp, { passive: true })
+  container.addEventListener('pointerleave', onLeave, { passive: true })
+
+  new ResizeObserver(resize).observe(container)
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake() }).observe(container)
+  if (document.fonts) document.fonts.ready.then(refreshFonts, refreshFonts)
+  resize()
+})()
+</script>
+</body>
+</html>
